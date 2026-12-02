@@ -1,0 +1,86 @@
+# runvesicle.in.min — Energy minimisation of Cooke–Deserno vesicle
+
+units           lj
+atom_style      molecular
+boundary        p p p
+
+read_data       vesicle.data
+
+region box1 block 28 50 -50 50 -50 50 units box
+region box2 block -50 50 -50 50 28 50 units box
+region box3 block -50 50 28 50 -50 50 units box
+region box4 block -50 -28 -50 50 -50 50 units box
+region box5 block -50 50 -50 50 -50 -28 units box
+region box6 block -50 50 -50 -28 -50 50 units box
+
+region reg_osmolyte union 6  box1 box2 box3 box4 box5 box6
+
+
+variable NPART equal 0      ### Change to add osmolytes outside the vesicle
+
+create_atoms 3 random ${NPART} 2456 reg_osmolyte 
+
+
+# -------------------- Cooke–Deserno force field --------------------
+
+#pair_style      hybrid lj/cut 10.0 table linear 600
+pair_style      hybrid table linear 600 soft 2.0
+
+pair_modify     shift yes
+special_bonds   lj 0.0 1.0 1.0
+
+# Atom types:
+#   1 = head bead
+#   2 = tail bead
+
+pair_coeff      1 1 table tabulated_potential.dat HEAD_HEAD
+pair_coeff      1 2 table tabulated_potential.dat HEAD_TAIL
+pair_coeff      2 2 table tabulated_potential.dat TAIL_TAIL_Wc_1.5
+
+#pair_coeff	1 3 lj/cut 1.0 1.0 1.122
+#pair_coeff      2 3 lj/cut 1.0 1.0 1.122
+#pair_coeff      3 3 lj/cut 1.0 1.0 1.122
+
+pair_coeff      1 3 soft 50.0
+pair_coeff      2 3 soft 50.0
+pair_coeff      3 3 soft 50.0
+
+bond_style      fene
+angle_style     harmonic
+
+bond_coeff      1 30.0 1.5 1.0 1.0
+angle_coeff     1 10.0 180.0
+
+# -------------------- Neighbors / thermo / dump --------------------
+
+neighbor        0.3 bin
+neigh_modify    every 1 delay 0 check yes
+
+thermo          100
+thermo_style    custom step pe etotal press
+
+
+group osm type 3
+velocity osm create 0.05 12345 mom yes rot yes dist gaussian
+fix  RELAX osm nve/limit 0.02
+run  2000
+unfix RELAX
+
+# -------------------- Minimisation --------------------
+
+timestep 0.0025
+
+
+min_style       fire
+
+minimize 1e-4 1e-4 5000 50000
+
+#reset_timestep  0
+
+dump            dmin all custom 500 vesicle_min_${NPART}.lammpstrj id type x y z
+dump_modify     dmin sort id
+
+minimize        1.0e-6 1.0e-8 10000 100000
+
+write_data      vesicle_min_${NPART}.data
+

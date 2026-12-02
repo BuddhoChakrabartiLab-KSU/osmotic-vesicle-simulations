@@ -1,0 +1,59 @@
+# runvesicle.in.prod — NVT/Langevin production run of Cooke–Deserno vesicle
+# Goal: sample equilibrated vesicle shapes after equilibration
+
+units           lj
+atom_style      molecular
+boundary        p p p
+
+bond_style      fene
+angle_style     harmonic
+pair_style      hybrid lj/cut 10.0 table linear 600
+pair_modify     shift yes
+special_bonds   lj 0.0 1.0 1.0
+
+variable NPART equal 0      ### Change to add osmolytes outside the vesicle
+
+read_data       vesicle_eq_${NPART}.data
+
+pair_coeff      1 1 table tabulated_potential.dat HEAD_HEAD
+pair_coeff      1 2 table tabulated_potential.dat HEAD_TAIL
+pair_coeff      2 2 table tabulated_potential.dat TAIL_TAIL_Wc_1.5
+
+pair_coeff      1 3 lj/cut 1.0 1.0 1.122
+pair_coeff      2 3 lj/cut 1.0 1.0 1.122
+pair_coeff      3 3 lj/cut 1.0 1.0 1.122
+
+bond_coeff      1 30.0 1.5 1.0 1.0
+angle_coeff     1 10.0 180.0
+
+neighbor        0.3 bin
+neigh_modify    every 1 delay 0 check yes
+
+thermo          1000
+thermo_style    custom step temp pe ke etotal press
+
+dump            dprod all custom 10000 vesicle_prod_${NPART}.lammpstrj id type x y z
+dump_modify     dprod sort id
+
+variable        Ttarget equal 1.1
+
+reset_timestep  0
+velocity        all create ${Ttarget} 12345 mom yes rot yes dist gaussian
+
+fix             1 all nve
+fix             2 all langevin ${Ttarget} ${Ttarget} 10.0 246850
+
+timestep        0.01
+
+compute T all temp
+compute P all pressure T
+fix Pout all ave/time 1000 50 50000 c_P file P_full_vs_time-${NPART}.dat
+
+run             2500000
+
+unfix           1
+unfix           2
+unfix           Pout
+undump          dprod
+
+write_data      vesicle_prod_${NPART}.data
