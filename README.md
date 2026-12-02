@@ -14,6 +14,9 @@ and Buddhapriya Chakrabarti (2026).
 
 ## Repository Structure
 
+## Repository Structure
+
+```text
 osmotic-vesicle-simulations/
 ├── README.md
 ├── codes/
@@ -23,6 +26,7 @@ osmotic-vesicle-simulations/
 │   ├── tabulated_potential.dat
 │   └── vesicle.data
 └── analysis/
+```
 
 ## Simulation Files
 
