@@ -14,8 +14,6 @@ and Buddhapriya Chakrabarti (2026).
 
 ## Repository Structure
 
-## Repository Structure
-
 ```text
 osmotic-vesicle-simulations/
 ├── README.md
@@ -26,6 +24,11 @@ osmotic-vesicle-simulations/
 │   ├── tabulated_potential.dat
 │   └── vesicle.data
 └── analysis/
+    ├── asphericity/
+    ├── fluc_spectrum/
+    ├── pressure/
+    ├── shapes/
+    └── volume/
 ```
 
 ## Simulation Files
@@ -42,6 +45,12 @@ osmotic-vesicle-simulations/
 
 - LAMMPS
 - Python
+
+## Code Development
+
+Simulation inputs and analysis scripts developed by 
+[Sanjeev Gautam](https://github.com/skg43) in the 
+Chakrabarti Lab at Kansas State University.
 
 ## Citation
 
